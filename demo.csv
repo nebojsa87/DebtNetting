@@ -1,0 +1,11 @@
+FromCompany,ToCompany,Amount
+Google,Apple,1200
+Apple,Meta,800
+Meta,Google,500
+Tesla,Nvidia,1500
+Nvidia,Tesla,700
+Uber,Airbnb,400
+Airbnb,Salesforce,300
+Salesforce,Uber,200
+Netflix,Google,250
+AMD,Intel,600

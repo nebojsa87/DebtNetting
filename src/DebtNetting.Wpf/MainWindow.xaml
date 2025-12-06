@@ -1,0 +1,265 @@
+<Window x:Class="DebtNetting.Wpf.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+        xmlns:viewmodels="clr-namespace:DebtNetting.Wpf.Presentation.ViewModels"
+        xmlns:controls="clr-namespace:DebtNetting.Wpf.Presentation.Controls"
+        d:DataContext="{d:DesignInstance Type=viewmodels:MainWindowViewModel}"
+        mc:Ignorable="d"
+        Title="Debt Netting Calculator"
+        Height="650" Width="1120"
+        WindowStartupLocation="CenterScreen" 
+        MinWidth="1120" MinHeight="650">
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <!-- Header -->
+            <RowDefinition Height="Auto"/>
+            <!-- Subtitle -->
+            <RowDefinition Height="*"/>
+            <!-- Main content -->
+        </Grid.RowDefinitions>
+
+        <!-- HEADER -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" VerticalAlignment="Center">
+            <TextBlock Text="Debt Netting Calculator"
+                       Style="{StaticResource TitleTextBlock}" />
+            <TextBlock Text="   ·   companies internal netting"
+                       Margin="4,4,0,0"
+                       Foreground="{StaticResource TextSecondaryBrush}" />
+        </StackPanel>
+
+        <!-- SUBTITLE / description row -->
+        <TextBlock Grid.Row="1"
+                   Margin="0,4,0,12"
+                   TextWrapping="Wrap"
+                   Foreground="{StaticResource TextSecondaryBrush}">
+            Load inter-company claims, compute net positions and see the minimal set of final settlements.
+        </TextBlock>
+
+        <!-- MAIN CONTENT -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2.2*"/>
+                <!-- Left: input -->
+                <ColumnDefinition Width="0.1*"/>
+                <!-- Spacer -->
+                <ColumnDefinition Width="1.8*"/>
+                <!-- Right: results -->
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT COLUMN: Input card -->
+            <Border Grid.Column="0" Style="{StaticResource CardBorder}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <!-- Section header -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- File buttons -->
+                        <RowDefinition Height="*"/>
+                        <!-- Claims grid -->
+                        <RowDefinition Height="Auto"/>
+                        <!-- Actions -->
+                    </Grid.RowDefinitions>
+
+                    <!-- Section header -->
+                    <StackPanel Grid.Row="0" Orientation="Vertical" Margin="0,0,0,8">
+                        <TextBlock Text="Claims"
+                                   Style="{StaticResource SectionHeaderTextBlock}" />
+                        <TextBlock Text="Define who owes whom before netting."
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   FontSize="12" />
+                    </StackPanel>
+
+                    <!-- File buttons + add row -->
+                    <StackPanel Grid.Row="1"
+                                Orientation="Horizontal"
+                                HorizontalAlignment="Left"
+                                Margin="0,0,0,8">
+                        <Button Content="Load from file"
+                                Command="{Binding LoadClaimsFromFileCommand}"
+                                Margin="0,0,8,0" />
+                        <Button Content="Save claims"
+                                Style="{StaticResource SecondaryButton}"
+                                Command="{Binding SaveClaimsToFileCommand}"
+                                Margin="0,0,8,0" />
+                        <Button Content="Save scenario (.json)"
+                                Style="{StaticResource SecondaryButton}"
+                                Command="{Binding SaveScenarioCommand}"
+                                Margin="0,0,8,0" />
+                        <Button Content="Save settlements"
+                                Style="{StaticResource SecondaryButton}"
+                                Command="{Binding SaveSettlementsToFileCommand}"
+                                Margin="0,0,8,0" />
+                        <Button Content="Add row"
+                                Style="{StaticResource SecondaryButton}"
+                                Command="{Binding AddEmptyClaimCommand}" />
+                    </StackPanel>
+
+
+                    <!-- Claims grid -->
+                    <DataGrid Grid.Row="2"
+                              ItemsSource="{Binding Claims}"
+                              Margin="0,0,0,8"
+                              CanUserAddRows="True"
+                              CanUserDeleteRows="True">
+                        <DataGrid.RowStyle>
+                            <Style TargetType="DataGridRow">
+                                <Setter Property="Validation.ErrorTemplate" Value="{x:Null}" />
+                                <Style.Triggers>
+                                    <Trigger Property="Validation.HasError" Value="True">
+                                        <Setter Property="Background" Value="#FFFFF1F2" />
+                                        <!-- light red -->
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.RowStyle>
+
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Debtor (From)"
+                                                Width="*">
+                                <DataGridTextColumn.Binding>
+                                    <Binding Path="FromCompany"
+                                             UpdateSourceTrigger="PropertyChanged"
+                                             ValidatesOnDataErrors="True"
+                                             NotifyOnValidationError="True" />
+                                </DataGridTextColumn.Binding>
+                            </DataGridTextColumn>
+
+                            <DataGridTextColumn Header="Creditor (To)"
+                            Width="*">
+                                <DataGridTextColumn.Binding>
+                                    <Binding Path="ToCompany"
+                                             UpdateSourceTrigger="PropertyChanged"
+                                             ValidatesOnDataErrors="True"
+                                             NotifyOnValidationError="True" />
+                                </DataGridTextColumn.Binding>
+                            </DataGridTextColumn>
+
+                            <DataGridTextColumn Header="Amount"
+                            Width="0.7*">
+                                <DataGridTextColumn.Binding>
+                                    <Binding Path="Amount"
+                                             UpdateSourceTrigger="PropertyChanged"
+                                             ValidatesOnDataErrors="True"
+                                             NotifyOnValidationError="True"
+                                             StringFormat="N2" />
+                                </DataGridTextColumn.Binding>
+                            </DataGridTextColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Actions -->
+                    <StackPanel Grid.Row="3"
+                                Orientation="Horizontal"
+                                HorizontalAlignment="Right">
+                        <Button Content="Undo"
+                                Style="{StaticResource SecondaryButton}"
+                                Command="{Binding UndoCommand}"
+                                Margin="0,0,8,0" />
+                        <Button Content="Redo"
+                                Style="{StaticResource SecondaryButton}"
+                                Command="{Binding RedoCommand}"
+                                Margin="0,0,16,0" />
+                        <Button Content="Clear all"
+                                Style="{StaticResource SecondaryButton}"
+                                Command="{Binding ClearCommand}"
+                                Margin="0,0,8,0" />
+                        <Button Content="Calculate netting"
+                                Command="{Binding CalculateCommand}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- RIGHT COLUMN: Result card -->
+            <Border Grid.Column="2" Style="{StaticResource CardBorder}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <!-- Section header -->
+                        <RowDefinition Height="*"/>
+                        <!-- TabControl -->
+                    </Grid.RowDefinitions>
+
+                    <!-- Section header -->
+                    <StackPanel Grid.Row="0" Orientation="Vertical" Margin="0,0,0,8">
+                        <TextBlock Text="Final view"
+                                   Style="{StaticResource SectionHeaderTextBlock}" />
+                        <TextBlock Text="Compare final settlements as a table or as a graph."
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   FontSize="12" />
+                    </StackPanel>
+
+                    <!-- Tabs: Settlements / Graph -->
+                    <TabControl Grid.Row="1">
+                        <!-- TAB 1: Settlements table -->
+                        <TabItem Header="Settlements">
+                            <DataGrid ItemsSource="{Binding Settlements}"
+                                      IsReadOnly="True"
+                                      Margin="0,4,0,0">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Debtor"
+                                                        Binding="{Binding FromCompany}"
+                                                        Width="*" />
+                                    <DataGridTextColumn Header="Creditor"
+                                                        Binding="{Binding ToCompany}"
+                                                        Width="*" />
+                                    <DataGridTextColumn Header="Amount"
+                                                        Binding="{Binding Amount, StringFormat=N2}"
+                                                        Width="0.7*" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </TabItem>
+
+                        <!-- TAB 2: Graph -->
+                        <TabItem Header="Graph">
+                            <controls:DebtGraphControl
+                                Margin="0,4,0,0"
+                                EdgesSource="{Binding Settlements}" />
+                        </TabItem>
+
+                        <!-- TAB 3: Balances -->
+                        <TabItem Header="Balances">
+                            <DataGrid ItemsSource="{Binding Balances}"
+                                      IsReadOnly="True"
+                                      Margin="0,4,0,0">
+                                <DataGrid.RowStyle>
+                                    <Style TargetType="DataGridRow">
+                                        <Setter Property="Background" Value="White" />
+                                        <Style.Triggers>
+                                            <!-- creditors in light green -->
+                                            <DataTrigger Binding="{Binding IsCreditor}" Value="True">
+                                                <Setter Property="Background" Value="#ECFDF3" />
+                                                <!-- green-ish -->
+                                            </DataTrigger>
+                                            <!-- debtors in light red -->
+                                            <DataTrigger Binding="{Binding IsDebtor}" Value="True">
+                                                <Setter Property="Background" Value="#FEF2F2" />
+                                                <!-- red-ish -->
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DataGrid.RowStyle>
+
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Company"
+                                                        Binding="{Binding Company}"
+                                                        Width="*" />
+                                    <DataGridTextColumn Header="Role"
+                                                        Binding="{Binding Role}"
+                                                        Width="0.6*" />
+                                    <DataGridTextColumn Header="Balance"
+                                                        Binding="{Binding Balance, StringFormat=N2}"
+                                                        Width="0.8*" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </TabItem>
+                    </TabControl>
+                </Grid>
+            </Border>
+
+        </Grid>
+    </Grid>
+</Window>

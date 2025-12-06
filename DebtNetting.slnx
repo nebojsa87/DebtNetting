@@ -1,0 +1,19 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/DebtNetting.Application/DebtNetting.Application.csproj" />
+    <Project Path="src/DebtNetting.Domain/DebtNetting.Domain.csproj" />
+    <Project Path="src/DebtNetting.Infrastructure/DebtNetting.Infrastructure.csproj" />
+    <Project Path="src/DebtNetting.Wpf/DebtNetting.Wpf.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DebtNetting.Application.Tests/DebtNetting.Application.Tests.csproj" />
+    <Project Path="tests/DebtNetting.Domain.Tests/DebtNetting.Domain.Tests.csproj" />
+    <Project Path="tests/DebtNetting.Infrastructure.Tests/DebtNetting.Infrastructure.Tests.csproj" />
+    <Project Path="tests/DebtNetting.Wpf.Tests/DebtNetting.Wpf.Tests.csproj" />
+  </Folder>
+</Solution>
